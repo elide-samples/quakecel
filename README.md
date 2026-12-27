@@ -5,7 +5,7 @@
 [![TypeScript + Python](https://img.shields.io/badge/languages-TypeScript%20%2B%20Python-3178c6)](src)
 [![License: Apache-2.0 OR MIT](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue)](#license)
 [![Made with Elide](https://img.shields.io/badge/made%20with-elide.dev-8b5cf6)](https://elide.dev)
-[![Elide 1.7.0](https://img.shields.io/badge/Elide-1.7.0-8b5cf6)](mise.toml)
+[![Elide 1.7.0-rc.4](https://img.shields.io/badge/Elide-1.7.0--rc.4-8b5cf6)](mise.toml)
 
 Explore a year of earthquakes with filters you type as [CEL](https://cel.dev) expressions and statistics computed in
 Python. A TypeScript server and a Python module share one [Elide](https://elide.dev) process, and the project has
