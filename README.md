@@ -5,7 +5,7 @@
 [![TypeScript + Python](https://img.shields.io/badge/languages-TypeScript%20%2B%20Python-3178c6)](src)
 [![License: Apache-2.0 OR MIT](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue)](#license)
 [![Made with Elide](https://img.shields.io/badge/made%20with-elide.dev-8b5cf6)](https://elide.dev)
-[![Elide 1.6.4](https://img.shields.io/badge/Elide-1.6.4-8b5cf6)](mise.toml)
+[![Elide 1.7.0](https://img.shields.io/badge/Elide-1.7.0-8b5cf6)](mise.toml)
 
 Explore a year of earthquakes with filters you type as [CEL](https://cel.dev) expressions and statistics computed in
 Python. A TypeScript server and a Python module share one [Elide](https://elide.dev) process, and the project has
@@ -23,8 +23,9 @@ in place and fits the Gutenberg–Richter magnitude–frequency law with `statis
 🚨 **Saved alerts in YAML:** `data/alerts.yaml`, read with `elide:yaml`, holds named CEL rules that are counted within
 the current filter.
 
-🧪 **Tests and coverage across both languages:** `elide test` writes JUnit XML and one LCOV coverage report covering
-the TypeScript and the Python it calls; CI uploads both to Codecov.
+🧪 **Tests and coverage:** CI collects JUnit XML and LCOV for the TypeScript runner. The integration
+checks launch `elide --interop run` to exercise the real Python module. Child processes have separate
+coverage. The Python unit suite also runs independently.
 
 | What | Elide feature |
 | --- | --- |
@@ -101,7 +102,9 @@ arithmetic does not, so wrap a field in `double()` before doing arithmetic on it
 ### Test
 
 ```bash
-elide test --coverage    # TypeScript tests, which also exercise the Python module
+elide install
+elide check --only lint
+elide test --coverage --report html,junit,lcov --report-dir .dev/reports/ci
 elide run test-py        # Python unittest suite; also runs under plain python3
 ```
 
@@ -142,3 +145,8 @@ at your option.
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as
 defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
+
+### Local checks
+
+After `mise install`, run `mise exec -- hk install --mise` to enable the optional pre-commit hook.
+It formats staged source files and runs `elide check --only lint`.

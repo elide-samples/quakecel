@@ -1,8 +1,7 @@
 // Calls src/analytics.py in the same process. Needs `elide --interop` when this is reached from an entry module.
 import type { Quake } from "./ingest.ts";
 
-// Elide 1.6.4 parses a `.py` imported statically from a non-entry `.ts` module as JavaScript; a dynamic import works.
-const analytics = (await import("./analytics.py")).default;
+import analytics from "./analytics.py";
 
 export interface Summary {
   count: number;
@@ -14,7 +13,12 @@ export interface Summary {
 }
 
 function isPythonDict(value: any): boolean {
-  return typeof value === "object" && value !== null && !Array.isArray(value) && typeof value.items === "function";
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof value.items === "function"
+  );
 }
 
 /** Copies a Python value into plain JavaScript; dicts expose methods rather than keys until converted. */
