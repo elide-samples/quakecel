@@ -9,21 +9,21 @@ This is an [Elide](https://elide.dev) sample. Elide's documentation lives at [el
 elide setup python                        # once: the Python component (src/analytics.py, its tests)
 elide build                               # build the project
 elide test                                # run tests (node:test for JS/TS, JUnit for JVM)
-elide test --coverage --reporter=junit    # what CI runs
+elide test --coverage --report html,junit,lcov --report-dir .dev/reports/ci
 elide run test-py                         # Python unittest suite (tests/test_analytics.py); CI runs it too
 elide run start                           # elide serve, --interop; HOST/PORT (127.0.0.1:8080); TUI needs a terminal
 elide run fetch-data                      # refresh data/earthquakes.csv from USGS (network)
 ```
 
-Reports land in `.dev/reports/tests/<language>/` (JUnit XML) and `.dev/reports/coverage/<language>/`. The Elide
-version is pinned in `mise.toml`; CI reads it from there.
+Run `elide install` and `elide check --only lint` before building. For CI results, inspect
+`.dev/reports/ci/reports.json`, `tests/junit.xml` and `coverage/lcov.info` under the same report directory.
+Default runs print their own report directory. CI reads the Elide version from `mise.toml`.
 
 ## Project notes
 
 - `src/server.ts` is the entry: it prints the banner and calls `Elide.serve` with `src/app.ts`'s `handle`, so it can
   print the bound address (a default export cannot learn it, and `elide serve --port` does not apply). Tests import
-  `src/app.ts` directly. `src/stats.ts` loads `src/analytics.py` with a dynamic `import()`: Elide 1.6.4 parses
-  a `.py` imported statically from a non-entry `.ts` module as JavaScript.
+  `src/app.ts` in a child process with `--interop` so the Python import runs in a polyglot context.
 - `src/analytics.py` uses only the standard library and reads record fields through `_get`, so it runs under plain
   CPython too (`python3 -m unittest discover -s tests`).
 - CEL sees whole-number JavaScript values as `int`: comparisons mix `int` and `double`, arithmetic does not, so

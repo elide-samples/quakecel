@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import analytics  # noqa: E402
+import analytics
 
 
 def quake(mag, depth=10.0, region="Alaska"):

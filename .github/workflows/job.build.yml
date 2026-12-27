@@ -29,7 +29,7 @@ jobs:
       - name: Read Elide version from mise
         id: tools
         run: |
-          python3 -c 'import tomllib; print("version=" + tomllib.load(open("mise.toml", "rb"))["tools"]["github:elide-dev/elide"])' >> "$GITHUB_OUTPUT"
+          python3 -c 'import tomllib; print("version=" + tomllib.load(open("mise.toml", "rb"))["tools"]["github:elide-dev/elide"]["version"])' >> "$GITHUB_OUTPUT"
       - name: Set up Elide
         uses: elide-dev/setup-elide@10fbf30cebffd3538c428369950dc2094137f02b # v4.2.0
         with:
@@ -37,10 +37,14 @@ jobs:
           channel: release
       - name: Install Python component
         run: elide setup python
+      - name: Install dependencies
+        run: elide install
+      - name: Check
+        run: elide check --only lint
       - name: Build
         run: elide build
       - name: Test
-        run: elide test --coverage --reporter=junit
+        run: elide test --coverage --report html,junit,lcov --report-dir .dev/reports/ci
       - name: Test Python
         run: elide python -m unittest discover -s tests
       - name: Upload reports
@@ -52,17 +56,17 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
       - name: Report coverage
-        if: ${{ !cancelled() && inputs.codecov && hashFiles('.dev/reports/coverage/**') != '' }}
+        if: ${{ !cancelled() && inputs.codecov && hashFiles('.dev/reports/ci/coverage/**') != '' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
           fail_ci_if_error: true
-          directory: .dev/reports/coverage
+          directory: .dev/reports/ci/coverage
       - name: Report test results
-        if: ${{ !cancelled() && inputs.codecov && hashFiles('.dev/reports/tests/**/*.xml') != '' }}
+        if: ${{ !cancelled() && inputs.codecov && hashFiles('.dev/reports/ci/tests/**/*.xml') != '' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
           fail_ci_if_error: true
           report_type: test_results
-          directory: .dev/reports/tests
+          directory: .dev/reports/ci/tests
